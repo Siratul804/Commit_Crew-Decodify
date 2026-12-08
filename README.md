@@ -1,126 +1,134 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify: Gopal Bhar — The Royal Trouble
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+A 2D side-scrolling platformer built with **Phaser 3 + TypeScript + Vite** for the
+Decode December Online Preliminary Hackathon. You play **Gopal Bhar**, the witty
+jester of Raja Krishnachandra's Bengali royal court, outsmarting palace guards,
+angry fish sellers, ghosts and the scheming Montri across five levels.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+The game is fully playable offline. An optional AI court advisor (রাজ-পণ্ডিত)
+gives hints in Bangla when an AI endpoint is configured, and falls back to
+hand-written Bangla lines when it is not.
 
-## Prerequisites and quickstart
-
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+## Quickstart
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm run check      # identity + secret scan + level validation + typecheck + tests + build
+npm run test:e2e   # Playwright smoke tests (first run: npx playwright install chromium)
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
+Requires Node 20+. No `.env.local` is needed to play.
 
-## Keep the name
+## Levels
 
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+| # | Name | Setting | Goal |
+|---|------|---------|------|
+| 1-1 | Gopal Enters the Court | Royal Court | Learn to move, jump, double jump and stomp; Raja welcomes you. Reach the flag. |
+| 1-2 | The King's Trouble | Palace | Springs and a moving platform; Montri sends his guards. Reach the flag. |
+| 1-3 | Gopal's Fishy Business | Riverside fish market | Dodge or stomp angry fish sellers and fetch the king's **Hilsa**. The exit stays shut until you have it. |
+| 1-4 | Gopal vs. The Ghost | Moonlit haunted palace | Avoid floating ghosts and spikes, find the hidden **Royal Key** to unlock the exit. |
+| 1-5 | Gopal's Greatest Trick | Grand throne hall | Outsmart the guards, survive the Montri encounter, reach the throne and expose him. |
+
+Beat a level to unlock the next. Best coins and score are saved per level
+(only that level's score counts, not the whole run).
 
 ## Controls
 
 | Action | Keys |
-| :--- | :--- |
-| Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
-| Pause | `Esc` or `P` |
-| Restart level | `R` |
-| Unlock all levels (Level Select) | `U` |
-| Tuning panel | `~` (backtick) |
-| Erase saved progress | `R` twice on the title screen |
+|--------|------|
+| Move | A / D or ← → |
+| Jump | Space, W, Z or ↑ (hold for a higher jump) |
+| Double jump | Press jump again in the air (once per jump) |
+| Royal advisor | H, or tap the advisor's face in the HUD |
+| Mute | M, or the speaker icon in the HUD |
+| Pause | Esc or P |
+| Restart level | R |
+| Tuning panel | ~ |
+| Level select | ←/→ choose, Enter play, 1–9 quick play, **U unlock all levels** |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+Touch controls appear automatically on touch devices.
 
-## Hackathon rules and judging
+## What we added to the starter
 
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+**Mechanics**
+- **Double jump**: one extra air jump at ~85% strength, refilled on landing,
+  stomping and springs; also works after walking off a ledge (`src/entities/DoubleJumpPlayer.ts`).
+- **Level objectives**: a level can require an item before its exit opens
+  (`objective` in level JSON); the HUD shows the objective and updates it on pickup.
+- **Fair restarts**: dying or pressing R resets coins and score to what you had
+  when you entered the level, so nothing can be farmed.
 
-### Scoring rubric (100% Base + Up to 15% Bonus)
+**Entities** (all registered in `src/content/index.ts`)
+- `enemy.walker` palace guard, `enemy.fishseller` angry fish seller, floating ghosts.
+- `item.hilsa` (1-3) and `item.key` (1-4) objective pickups.
+- `npc.keeper` with portraits for Raja Krishnachandra, Montri and the ghost.
 
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
+**Presentation**
+- Painted backgrounds per level, sprite characters, maroon-and-gold royal UI.
+- Background music plus synthesised Web Audio sound effects (jump, double jump,
+  coin, stomp, hurt, pickup, level complete), all silenced by mute.
 
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
+## AI advisor — রাজ-পণ্ডিত
 
-## What is in the box
+Press **H** in a level. The game pauses and the advisor answers in short, polite,
+funny Bangla. Ask with keys **1–3**:
 
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+1. আমি এখন কী করব? (what should I do now?)
+2. এটা কীভাবে পার হব? (how do I get past this?)
+3. একটা মজার কথা বলুন (tell me something funny)
+
+or type your own question and press Enter. **Esc** closes the panel. After two
+deaths in a level, a small note suggests asking him.
+
+**What he knows.** Each request includes the level, its objective and whether
+it is done, coins, lives, deaths in this level, and the hazards just ahead of
+Gopal (guard, fish seller, ghost, spikes, gap, spring, moving platform). The
+system prompt lists true facts read from the level JSON, so he does not invent
+mechanics. Code: `src/ai/advisor.ts`, UI: `src/scenes/AdvisorScene.ts`.
+
+**Offline behaviour (the default).**
+- If `VITE_AI_BASE_URL` is not set, the game makes **no network requests** and
+  answers from hand-written Bangla lines (at least three per level and state).
+- With AI enabled, a reply is rejected and replaced with an offline line on
+  timeout (4 s), network error, empty reply, a reply with no Bangla text, or a
+  reply longer than 160 characters. After a failure the advisor stays offline
+  for 60 seconds.
+- Every answer carries a tag: **AI** or **অফলাইন**.
+- Requests never block the game loop; a reply that arrives after the panel is
+  closed or the level restarts is ignored.
+
+**Enable live AI (local only).** Create `.env.local` (git-ignored, never commit it):
+
+```bash
+VITE_AI_BASE_URL=/llm/v1
+VITE_AI_API_KEY=your-key
+VITE_AI_MODEL=auto
+```
+
+See `docs/AI.md` for the dev proxy and provider setup. Never put a key in
+`src/` or on a hosted build: anything prefixed `VITE_` is public.
 
 ## Project map
 
-```text
+```
 src/
-  main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
-  scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
-scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+  ai/          client.ts (OpenAI-compatible, timeouts), advisor.ts
+  content/     entity registry, player spec
+  entities/    Player, DoubleJumpPlayer, enemies, pickups, NPCs
+  levels/      level JSON (world1/1-1 … 1-5) and worlds.ts
+  scenes/      Boot/Title, LevelSelect, Game, Hud, Pause, Result, Advisor
+  systems/     GameState, SaveManager, InputManager, music, Sfx
+tests/unit     Vitest (game state, double jump, advisor, save, validation)
+tests/e2e      Playwright smoke tests
 ```
 
-## Common tasks
+## Credits
 
-| I want to... | Do this |
-| :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
-
-## Scripts and submission check
-
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
-
-| Command | What it does |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
-| `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
-
-## Deploying (optional)
-
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
-
-## Note for organizers and judges
-
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+- **Art** (Gopal, Montri, Raja, guards, fish seller, ghost, advisor portrait,
+  level backgrounds): created by the team with an AI image generator.
+- **Music** (`audio/`): royalty-free tracks chosen by the team.
+- **Sound effects**: synthesised in code with the Web Audio API (`src/systems/Sfx.ts`).
+- **Font**: Noto Sans Bengali, SIL Open Font License 1.1, via `@fontsource/noto-sans-bengali`.
+- **Engine**: Phaser 3 (MIT). Built on the Decodify starter by Forkship.
+- **AI use during development**: Claude Code (Anthropic) assisted with code.
