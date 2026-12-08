@@ -18,6 +18,7 @@ import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
+import { startLevelMusic, stopMusic } from '@/systems/MenuAudio';
 import { save } from '@/systems/SaveManager';
 import { TuningPanel } from '@/ui/TuningPanel';
 import type { LevelDef, RunResult } from '@/types';
@@ -72,6 +73,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.levelDef = def;
+    startLevelMusic(this);
     this.finished = false;
     this.dying = false;
     this.platformPrev.clear();
@@ -346,6 +348,7 @@ export class GameScene extends Phaser.Scene {
     };
 
     this.scene.stop(SCENES.HUD);
+    stopMusic();
     this.scene.start(SCENES.RESULT, result);
   }
 

@@ -5,6 +5,8 @@ import { BG_KEY, createBackground } from '@/core/background';
 import { WORLDS } from '@/levels/worlds';
 import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
+import { startMenuMusic, stopMusic } from '@/systems/MenuAudio';
+import { AudioControls } from '@/ui/AudioControls';
 import type { LevelDef } from '@/types';
 
 interface LevelPreview {
@@ -44,6 +46,8 @@ export class LevelSelectScene extends Phaser.Scene {
   create(): void {
     this.cards = [];
     this.selected = 0;
+    startMenuMusic(this);
+    new AudioControls(this, GAME.WIDTH - 120, 34);
 
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH, '1-1');
@@ -331,6 +335,7 @@ export class LevelSelectScene extends Phaser.Scene {
     }
 
     gameState.startRun(card.id);
+    stopMusic();
     this.scene.start(SCENES.GAME, { levelId: card.id });
   }
 }

@@ -4,6 +4,7 @@ import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
+import { AudioControls } from '@/ui/AudioControls';
 import { TouchControls } from '@/ui/TouchControls';
 
 /**
@@ -67,6 +68,8 @@ export class HudScene extends Phaser.Scene {
       .text(GAME.WIDTH - 52, 18, '', { fontFamily: GAME.FONT, fontSize: '17px', color: '#ff8ba5' })
       .setOrigin(1, 0.5)
       .setDepth(DEPTH.hud);
+
+    new AudioControls(this, GAME.WIDTH - 130, 72);
 
     this.add
       .text(GAME.WIDTH - 20, 18, '❚❚', {

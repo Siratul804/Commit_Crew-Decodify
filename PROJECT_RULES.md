@@ -78,7 +78,7 @@ image pasted in as one texture.
 ## Do not add without explicit permission
 
 - A character-select screen.
-- Sound effects or music (explicitly deferred).
+- Sound effects (music is owner-approved; see the update below).
 - Gameplay, maps, physics, or level JSON for 1-4.
 - Any mechanic beyond what already exists in the starter.
 
@@ -109,3 +109,10 @@ image pasted in as one texture.
 - Painted backgrounds live in `public/assets/backgrounds/` (court, market,
   haunted, throne); `BG_KEY` in `src/core/background.ts` maps level ids to them.
   1-2 temporarily reuses the court art (tinted) until its art arrives.
+
+## Update — Music added (owner-approved)
+
+- The title and level select use `audio/home page.mp3`; gameplay uses
+  `audio/for all levels.mp3`.
+- Mute and volume controls are available on the title, level select, and
+  gameplay HUD. Settings persist between sessions.

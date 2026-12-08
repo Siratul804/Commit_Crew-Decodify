@@ -7,7 +7,12 @@ import { createBackground } from '@/core/background';
 import { TEX, createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
+import { LEVEL_MUSIC_KEY, MENU_MUSIC_KEY, startMenuMusic } from '@/systems/MenuAudio';
+import { AudioControls } from '@/ui/AudioControls';
 import { Button } from '@/ui/Button';
+
+const HOME_MUSIC_URL = new URL('../../audio/home page.mp3', import.meta.url).href;
+const LEVEL_MUSIC_URL = new URL('../../audio/for all levels.mp3', import.meta.url).href;
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -40,6 +45,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.audio(MENU_MUSIC_KEY, HOME_MUSIC_URL);
+    this.load.audio(LEVEL_MUSIC_KEY, LEVEL_MUSIC_URL);
     // Cast and coin, cut from the team's reference sheet. 48×48 frames.
     this.load.spritesheet(TEX.hero, 'assets/gopal.png', { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet(TEX.walker, 'assets/guard.png', { frameWidth: 48, frameHeight: 48 });
@@ -98,6 +105,8 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     this.resetArmed = false;
+    startMenuMusic(this);
+    new AudioControls(this, GAME.WIDTH - 120, 34);
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH, '1-1');
     this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x2a0d14, 0.35).setOrigin(0).setDepth(DEPTH.hills + 1);
