@@ -45,6 +45,18 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const game = new Phaser.Game(config);
 
+// Prevent arrow keys / space from scrolling the page *after* Phaser processes them.
+if (typeof window !== 'undefined') {
+  const SCROLL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (SCROLL_KEYS.has(event.code)) event.preventDefault();
+    },
+    { passive: false },
+  );
+}
+
 declare global {
   interface Window {
     /** Exposed for Playwright and for poking at the game in devtools. */

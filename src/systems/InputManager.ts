@@ -20,14 +20,13 @@ class InputManager {
 
   constructor() {
     if (typeof window === 'undefined') return;
-    window.addEventListener('keydown', this.onKeyDown, { passive: false });
+    window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
     if (CAPTURED.has(event.code)) {
-      event.preventDefault();
       if (event.repeat) return;
       this.held.add(event.code);
       if (JUMP_KEYS.includes(event.code)) this.jumpQueued = true;
@@ -36,7 +35,6 @@ class InputManager {
 
   private onKeyUp = (event: KeyboardEvent): void => {
     if (CAPTURED.has(event.code)) {
-      event.preventDefault();
       this.held.delete(event.code);
     }
   };

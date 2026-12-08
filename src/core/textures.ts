@@ -20,6 +20,8 @@ export const TEX = {
   hero: 'hero',
   seller: 'seller',
   hilsa: 'hilsa',
+  ghost: 'ghost',
+  key: 'key',
   walker: 'walker',
   npc: 'npc',
   raja: 'raja',
@@ -237,6 +239,79 @@ function drawHilsa(ctx: Ctx): void {
   ctx.fillRect(7, 9, 3, 3);
 }
 
+/** Spooky-funny Bengali palace ghost with a lavender glow. */
+function drawGhost(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 44, 44);
+
+  // Subtle spectral aura.
+  ctx.fillStyle = 'rgba(154, 108, 255, 0.24)';
+  circle(ctx, 22, 22, 20);
+  ctx.fill();
+
+  // Flowing ghostly body with scalloped bottom wisps.
+  ctx.fillStyle = '#e7ecff';
+  ctx.strokeStyle = '#53458a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(22, 18, 13, Math.PI, 0);
+  ctx.lineTo(35, 36);
+  ctx.lineTo(30, 32);
+  ctx.lineTo(25, 37);
+  ctx.lineTo(20, 32);
+  ctx.lineTo(15, 37);
+  ctx.lineTo(9, 33);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Pale cyan shading along the trailing side.
+  ctx.fillStyle = 'rgba(154, 180, 255, 0.45)';
+  ctx.fillRect(12, 18, 5, 13);
+
+  // Big expressive eyes + silly "Boooo!" mouth.
+  ctx.fillStyle = '#241a4a';
+  circle(ctx, 18, 17, 2.5);
+  ctx.fill();
+  circle(ctx, 27, 17, 2.5);
+  ctx.fill();
+  ctx.fillStyle = '#9a6cff';
+  ctx.fillRect(17, 16, 1.5, 1.5);
+  ctx.fillRect(26, 16, 1.5, 1.5);
+
+  ctx.fillStyle = '#3b245e';
+  ctx.beginPath();
+  ctx.ellipse(22.5, 24, 3.2, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Ornate golden Royal Key with a maroon ruby jewel. */
+function drawRoyalKey(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 36, 24);
+
+  // Bow (ring) + shaft + teeth.
+  ctx.fillStyle = '#f4c94f';
+  ctx.strokeStyle = '#8a4a12';
+  ctx.lineWidth = 1.6;
+  circle(ctx, 9, 12, 7);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillRect(15, 10, 17, 4);
+  ctx.strokeRect(15, 10, 17, 4);
+  ctx.fillRect(24, 14, 3, 5);
+  ctx.strokeRect(24, 14, 3, 5);
+  ctx.fillRect(29, 14, 3, 6);
+  ctx.strokeRect(29, 14, 3, 6);
+
+  // Maroon royal gem in the center of the bow + gold shine.
+  ctx.fillStyle = '#7a2130';
+  circle(ctx, 9, 12, 3);
+  ctx.fill();
+  ctx.fillStyle = '#fff3dc';
+  ctx.fillRect(16, 11, 14, 1.5);
+  ctx.fillRect(7, 8, 2, 2);
+}
+
 /** Generic attendant — the default Npc texture when no specific cast member is given. */
 function drawNpc(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
@@ -279,6 +354,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.hilsa, 44, 24, drawHilsa);
+  makeCanvas(scene, TEX.ghost, 44, 44, drawGhost);
+  makeCanvas(scene, TEX.key, 36, 24, drawRoyalKey);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);

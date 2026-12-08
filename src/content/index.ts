@@ -4,7 +4,9 @@ import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { FishSeller } from '@/entities/enemies/FishSeller';
+import { Ghost } from '@/entities/enemies/Ghost';
 import { Hilsa } from '@/entities/Hilsa';
+import { RoyalKey } from '@/entities/RoyalKey';
 import { Walker } from '@/entities/enemies/Walker';
 
 /**
@@ -32,7 +34,21 @@ registerEntity(
 
 registerEntity('enemy.fishseller', (scene, spec) => new FishSeller(scene, spec.x, spec.y));
 
+registerEntity(
+  'enemy.ghost',
+  (scene, spec) =>
+    new Ghost(
+      scene,
+      spec.x,
+      spec.y,
+      typeof spec.range === 'number' ? spec.range : 3,
+      typeof spec.speed === 'number' ? spec.speed : 64,
+    ),
+);
+
 registerEntity('item.hilsa', (scene, spec) => new Hilsa(scene, spec.x, spec.y));
+
+registerEntity('item.key', (scene, spec) => new RoyalKey(scene, spec.x, spec.y));
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 

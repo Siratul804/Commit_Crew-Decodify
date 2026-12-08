@@ -15,14 +15,7 @@ interface LevelPreview {
 }
 
 /** Levels that still have a card only. See PROJECT_RULES.md. */
-const UPCOMING_LEVELS: LevelPreview[] = [
-  {
-    id: '1-4',
-    name: 'Gopal vs. The Ghost',
-    description: 'Escape a spooky palace full of ghosts and unexpected traps.',
-    swatch: 0x1b2a4a,
-  },
-];
+const UPCOMING_LEVELS: LevelPreview[] = [];
 
 interface Card {
   id: string;

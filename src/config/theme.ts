@@ -34,6 +34,14 @@ export const THEMES: Record<ThemeName, Theme> = {
     cloud: 0xfff3d6,
     accent: 0x2ec4c6,
   },
+  /** Haunted Palace (1-4) — moonlit blue/purple palace ruins. */
+  haunted: {
+    sky: 0x161b33,
+    hillFar: 0x2a244f,
+    hillNear: 0x3b2a5a,
+    cloud: 0xaab8e6,
+    accent: 0x9a6cff,
+  },
 };
 
 export function resolveTheme(name?: string): Theme {
