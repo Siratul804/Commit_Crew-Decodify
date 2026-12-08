@@ -1,13 +1,68 @@
 # Decodify: Gopal Bhar — The Royal Trouble
 
-A 2D side-scrolling platformer built with **Phaser 3 + TypeScript + Vite** for the
-Decode December Online Preliminary Hackathon. You play **Gopal Bhar**, the witty
-jester of Raja Krishnachandra's Bengali royal court, outsmarting palace guards,
-angry fish sellers, ghosts and the scheming Montri across five levels.
+**Game title:** Commit_Crew-Decodify  
+**Team code:** DD-2026-10BEAE7F  
+**Live game:** [Play Decodify](https://commit-crew-decodify.vercel.app/)  
+**Presentation video:** _Add the video link when available_
 
-The game is fully playable offline. An optional AI court advisor (রাজ-পণ্ডিত)
-gives hints in Bangla when an AI endpoint is configured, and falls back to
-hand-written Bangla lines when it is not.
+## Summary
+
+**Decodify: Gopal Bhar – The Royal Trouble** is a 2D pixel-art platformer
+inspired by the Bengali folk character Gopal Bhar. Play as Gopal and explore
+five levels in a Bengali royal kingdom, facing palace guards, angry fish
+sellers, ghosts, traps, and other obstacles.
+
+The game combines Bengali-inspired storytelling, custom pixel-art characters
+and environments, level progression, collectibles, scoring, lives, audio, and
+visual feedback. The royal advisor (রাজ-পণ্ডিত) can provide funny,
+context-aware Bangla conversations and helpful hints.
+
+## System design
+
+The game uses Phaser scenes to coordinate input, gameplay, menus, and the HUD.
+Level layouts and objectives are data-driven, while progress and audio
+preferences are saved in the browser. The advisor uses live AI when configured
+and authored Bangla responses as an offline fallback.
+
+```mermaid
+flowchart LR
+    Player --> Controls[Keyboard or touch controls]
+    Controls --> Scenes[Phaser scenes]
+    Scenes --> Menus[Title and level select]
+    Scenes --> Game[Game scene and HUD]
+    Game --> LevelManager[Level manager]
+    LevelManager --> LevelData[JSON level definitions]
+    Game --> Entities[Player, enemies, NPCs, and pickups]
+    Game --> State[Game state and scoring]
+    State --> Save[Save manager]
+    Save --> BrowserStorage[(Browser local storage)]
+    Game --> Audio[Music and sound effects]
+    Game --> Advisor[Royal advisor]
+    Advisor --> Context[Level, objective, and nearby hazards]
+    Context --> AdvisorLogic[Advisor response logic]
+    AdvisorLogic --> AIClient[AI client when configured]
+    AdvisorLogic --> Offline[Authored Bangla fallback]
+```
+
+## Player workflow
+
+```mermaid
+flowchart TD
+    Start[Launch game] --> Title[Title screen]
+    Title --> Select[Choose a level]
+    Select --> Play[Play as Gopal]
+    Play --> Actions[Move, jump, collect items, and avoid hazards]
+    Actions --> NeedHelp{Need a hint?}
+    NeedHelp -- Yes --> Ask[Ask the royal advisor]
+    Ask --> Reply[Receive a context-aware Bangla answer or offline hint]
+    Reply --> Actions
+    NeedHelp -- No --> Goal{Objective complete and exit reached?}
+    Goal -- No --> Actions
+    Goal -- Yes --> SaveProgress[Save score and unlock the next level]
+    SaveProgress --> More{More levels?}
+    More -- Yes --> Select
+    More -- No --> Finish[Complete the adventure]
+```
 
 ## Quickstart
 
@@ -69,7 +124,7 @@ Touch controls appear automatically on touch devices.
 - Background music plus synthesised Web Audio sound effects (jump, double jump,
   coin, stomp, hurt, pickup, level complete), all silenced by mute.
 
-## AI advisor — রাজ-পণ্ডিত
+## AI integration — the royal court advisor (রাজ-পণ্ডিত)
 
 Press **H** in a level. The game pauses and the advisor answers in short, polite,
 funny Bangla. Ask with keys **1–3**:
