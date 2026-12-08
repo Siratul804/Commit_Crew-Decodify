@@ -16,7 +16,8 @@
   "hint": "Fetch the king's Hilsa! Jump on angry fish sellers, or over them.",
   "objective": {
     "text": "Find the King's Hilsa",
-    "doneText": "Hilsa found! Reach the exit"
+    "doneText": "Hilsa found! Reach the exit",
+    "completeText": "The king's Hilsa is finally here!"
   },
   "map": [
     "....................................................................................................",

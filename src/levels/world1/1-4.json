@@ -21,7 +21,8 @@
   ],
   "objective": {
     "text": "Find the Royal Key",
-    "doneText": "Reach the Exit"
+    "doneText": "Reach the Exit",
+    "completeText": "Finally! Next time, I'll take the crowded road!"
   },
   "map": [
     "................................................................................................",

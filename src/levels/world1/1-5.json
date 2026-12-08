@@ -21,7 +21,8 @@
   ],
   "objective": {
     "text": "Reach the Throne",
-    "doneText": "Montri exposed! The kingdom is saved!"
+    "doneText": "Montri exposed! The kingdom is saved!",
+    "completeText": "Montri exposed! The kingdom is saved!"
   },
   "map": [
     "....................................................................................................",

@@ -418,7 +418,7 @@ export class ResultScene extends Phaser.Scene {
     g.lineBetween(262, 282, 534, 282);
 
     this.add.image(iconX, 300, RESULT_TEX.statCrown).setScale(1).setDepth(DEPTH.overlay);
-    const bestLabel = best
+    const bestLabel = !data.newRecord && best
       ? `Best: ${best.coins} coins · ${best.score} pts`
       : 'New Royal Record!';
     this.add

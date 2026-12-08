@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
+import { AudioControls } from '@/ui/AudioControls';
 import { Button } from '@/ui/Button';
 import { input } from '@/systems/InputManager';
 
@@ -39,6 +40,7 @@ export class PauseScene extends Phaser.Scene {
     });
     new Button(this, GAME.WIDTH / 2, 292, 'Restart level', { onClick: () => this.restart() });
     new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
+    new AudioControls(this, GAME.WIDTH - 140, 46);
 
     this.add
       .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
@@ -56,6 +58,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resume(): void {
+    input.clearTransient();
     this.scene.resume(SCENES.GAME);
     this.scene.stop();
   }

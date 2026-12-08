@@ -85,3 +85,30 @@ export class AudioControls {
     this.knob.x = 5 + volume * 88;
   }
 }
+
+/** Compact in-game mute toggle: a speaker glyph that never covers the play area. */
+export class MuteIcon {
+  private readonly label: Phaser.GameObjects.Text;
+
+  constructor(scene: Phaser.Scene, x: number, y: number) {
+    this.label = scene.add
+      .text(x, y, '', { fontFamily: GAME.FONT, fontSize: '16px', color: '#f4c94f', padding: { x: 4, y: 2 } })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(250)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => {
+        setMusicMuted(!getAudioSettings().muted);
+        this.update();
+      });
+    scene.input.keyboard?.on('keydown-M', () => {
+      setMusicMuted(!getAudioSettings().muted);
+      this.update();
+    });
+    this.update();
+  }
+
+  private update(): void {
+    this.label.setText(getAudioSettings().muted ? '🔇' : '🔊');
+  }
+}

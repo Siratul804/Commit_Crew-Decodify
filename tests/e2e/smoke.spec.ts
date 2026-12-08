@@ -219,7 +219,7 @@ test('Level 1-5: guards patrol oneways, pause works, Montri encounter & finale v
   await page.waitForTimeout(400);
   expect(await activeScenes(page)).toContain('LevelSelect');
 
-  // Judge shortcut U unlocks all playable levels (1-1, 1-2, 1-3, 1-5), leaving 1-4 preview locked.
+  // Judge shortcut U unlocks all five playable levels.
   await page.keyboard.press('u');
   await page.waitForTimeout(400);
 
@@ -227,8 +227,7 @@ test('Level 1-5: guards patrol oneways, pause works, Montri encounter & finale v
     const save = JSON.parse(localStorage.getItem('decodify.save.v1') ?? 'null');
     return save?.unlocked ?? [];
   });
-  expect(unlockedAfterU).toEqual(expect.arrayContaining(['1-1', '1-2', '1-3', '1-5']));
-  expect(unlockedAfterU).not.toContain('1-4');
+  expect(unlockedAfterU).toEqual(expect.arrayContaining(['1-1', '1-2', '1-3', '1-4', '1-5']));
 
   // Quick-play card 5 (1-5).
   await page.keyboard.press('Digit5');

@@ -58,6 +58,7 @@ export class GameScene extends Phaser.Scene {
   private encounteredNpcs = new Set<Npc>();
   private encounterTimers: Phaser.Time.TimerEvent[] = [];
   /** Last-seen platform positions, so we can compute their per-frame motion. */
+  private newRecord = false;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
 
   constructor() {
@@ -76,6 +77,7 @@ export class GameScene extends Phaser.Scene {
     startLevelMusic(this);
     this.finished = false;
     this.dying = false;
+    this.newRecord = false;
     this.platformPrev.clear();
     this.encounteredNpcs.clear();
     this.clearEncounterTimers();
@@ -229,7 +231,8 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ESC', () => this.pauseGame());
     this.input.keyboard?.on('keydown-P', () => this.pauseGame());
     this.input.keyboard?.on('keydown-R', () => {
-      if (!this.finished) this.scene.restart({ levelId: this.levelDef.id });
+      if (this.finished || this.dying || !gameState.canRestart()) return;
+      this.scene.restart({ levelId: this.levelDef.id });
     });
     this.input.keyboard?.on('keydown-BACKTICK', () => {
       if (!this.tuning) this.tuning = new TuningPanel(this);
@@ -283,6 +286,7 @@ export class GameScene extends Phaser.Scene {
     this.clearEncounterTimers();
 
     this.player.kill();
+    gameState.levelDeaths += 1;
     const alive = gameState.loseLife();
     this.cameras.main.shake(140, 0.009);
 
@@ -294,6 +298,7 @@ export class GameScene extends Phaser.Scene {
 
   private gameOver(): void {
     if (this.finished) return;
+    this.dying = true;
     this.clearEncounterTimers();
     this.time.delayedCall(120, () => this.finishRun('gameover'));
   }
@@ -304,16 +309,19 @@ export class GameScene extends Phaser.Scene {
     this.clearEncounterTimers();
     if (this.levelDef.objective) {
       bus.emit('objective:changed', { done: true });
-      bus.emit('toast', { text: this.levelDef.objective.doneText });
+      bus.emit('toast', { text: this.levelDef.objective.completeText ?? 'Level complete!' });
     }
 
     this.player.body.setVelocity(0, 0);
     this.player.body.enable = false;
 
+    const previousBest = save.bestFor(this.levelDef.id);
+    this.newRecord = !previousBest || gameState.levelScore > previousBest.score;
     save.recordBest(this.levelDef.id, {
       coins: gameState.levelCoins,
-      score: gameState.score,
+      score: gameState.levelScore,
     });
+    gameState.finishLevel();
 
     const next = nextLevel(this.levelDef.id);
     if (next) save.unlock(next.id);
@@ -345,6 +353,7 @@ export class GameScene extends Phaser.Scene {
       coins: gameState.coins,
       score: gameState.score,
       lives: outcome === 'gameover' ? 0 : gameState.lives,
+      newRecord: outcome === 'complete' && this.newRecord,
     };
 
     this.scene.stop(SCENES.HUD);

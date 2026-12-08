@@ -4,7 +4,7 @@ import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
-import { AudioControls } from '@/ui/AudioControls';
+import { MuteIcon } from '@/ui/AudioControls';
 import { TouchControls } from '@/ui/TouchControls';
 
 /**
@@ -69,7 +69,7 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(1, 0.5)
       .setDepth(DEPTH.hud);
 
-    new AudioControls(this, GAME.WIDTH - 130, 72);
+    new MuteIcon(this, GAME.WIDTH - 128, 18);
 
     this.add
       .text(GAME.WIDTH - 20, 18, '❚❚', {
@@ -125,7 +125,8 @@ export class HudScene extends Phaser.Scene {
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
-    const opening = [...(level?.intro ?? [])];
+    // Intro dialogue only on first entry, not after every death/restart.
+    const opening = gameState.levelAttempts === 0 ? [...(level?.intro ?? [])] : [];
     if (level?.hint) opening.push(level.hint);
     opening.forEach((line, index) => {
       this.time.delayedCall(400 + index * 2700, () => this.showToast(line, 2100));

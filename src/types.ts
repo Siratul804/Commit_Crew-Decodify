@@ -50,7 +50,7 @@ export interface LevelDef {
   /** Optional opening dialogue, shown as sequential toasts after the hint. */
   intro?: string[];
   /** Optional must-do before the exit works (shown in the HUD). */
-  objective?: { text: string; doneText: string };
+  objective?: { text: string; doneText: string; completeText?: string };
 }
 
 export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'haunted';
@@ -91,4 +91,6 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  /** True when this run beat (or set) the level's best score. */
+  newRecord?: boolean;
 }
