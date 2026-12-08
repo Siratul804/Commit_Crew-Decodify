@@ -124,6 +124,9 @@ export class HudScene extends Phaser.Scene {
         })
         .setOrigin(0, 0)
         .setDepth(DEPTH.hud);
+      if (gameState.levelAttempts > 0 && gameState.checkpoint?.objectiveDone) {
+        pill.setText(`✔ ${goal.doneText}`).setColor('#7ef28f');
+      }
       this.unsubscribers.push(
         bus.on('objective:changed', ({ done }) => {
           pill.setText(done ? `✔ ${goal.doneText}` : `◆ ${goal.text}`);

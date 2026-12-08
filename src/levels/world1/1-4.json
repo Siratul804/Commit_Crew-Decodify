@@ -45,6 +45,11 @@
   ],
   "objects": [
     {
+      "type": "checkpoint",
+      "x": 49,
+      "y": 11
+    },
+    {
       "type": "coin",
       "x": 4,
       "y": 13
