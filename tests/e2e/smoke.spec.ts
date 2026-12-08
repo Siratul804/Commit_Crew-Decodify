@@ -252,14 +252,19 @@ test('Level 1-5: guards patrol oneways, pause works, Montri encounter & finale v
   expect(init.upperGuardX0).not.toBeNull();
 
   // Verify the upper-platform guard patrols across its one-way bridge instead of vibrating in place.
-  await page.waitForTimeout(600);
-  const upperGuardX1 = await page.evaluate(() => {
-    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
-    const scene = game.scene.getScene('Game');
-    const upperGuard = scene.groups.enemies.getChildren().find((g: any) => g.y < 360);
-    return upperGuard?.x ?? null;
-  });
-  expect(Math.abs((upperGuardX1 ?? 0) - (init.upperGuardX0 ?? 0))).toBeGreaterThan(15);
+  // Sample over the window: net displacement can be ~0 if it turns mid-window.
+  const guardXs: number[] = [init.upperGuardX0 ?? 0];
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(150);
+    const x = await page.evaluate(() => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const scene = game.scene.getScene('Game');
+      const upperGuard = scene.groups.enemies.getChildren().find((g: any) => g.y < 360);
+      return upperGuard?.x ?? null;
+    });
+    if (x !== null) guardXs.push(x);
+  }
+  expect(Math.max(...guardXs) - Math.min(...guardXs)).toBeGreaterThan(15);
 
   // Pause & resume.
   await page.keyboard.press('Escape');
