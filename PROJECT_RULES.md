@@ -39,9 +39,8 @@ come from the project owner and stand until they say otherwise.
 4. **1-4 — Gopal vs. The Ghost** (card only, no gameplay yet). Escape a
    spooky palace full of ghosts and unexpected traps. Preview: haunted
    palace at night.
-5. **1-5 — Gopal's Greatest Trick** (card only, no gameplay yet). Outsmart
-   the king's guards and reach the throne before getting caught. Preview:
-   grand throne hall.
+5. **1-5 — Gopal's Greatest Trick** (playable finale). Outsmart the king's
+   guards, confront Montri, and reach the throne. Background: grand throne hall.
 
 `src/scenes/LevelSelectScene.ts` renders 1-1/1-2 from the real `WORLDS` data
 (playable) and 1-3/1-4/1-5 from a local `UPCOMING_LEVELS` preview array
@@ -80,7 +79,7 @@ image pasted in as one texture.
 
 - A character-select screen.
 - Sound effects or music (explicitly deferred).
-- Gameplay, maps, physics, or level JSON for 1-3, 1-4, or 1-5.
+- Gameplay, maps, physics, or level JSON for 1-4.
 - Any mechanic beyond what already exists in the starter.
 
 ## Where things live
@@ -100,10 +99,13 @@ image pasted in as one texture.
 ## Update — Level 1-3 implemented (owner-approved)
 
 - 1-3 *Gopal's Fishy Business* is now a real level (`src/levels/world1/1-3.json`,
-  theme `cave`). 1-4 and 1-5 remain UI cards only.
+  theme `cave`). 1-4 remains a UI card only.
+- 1-5 *Gopal's Greatest Trick* is now a real final level (`src/levels/world1/1-5.json`,
+  theme `dusk`). Background: `public/assets/backgrounds/throne.png`. Completing it
+  shows the game-complete victory screen.
 - New entities: `enemy.fishseller` (`FishSeller`, `public/assets/seller.png`) and
   `item.hilsa` (`Hilsa`, the level objective). Levels may set `objective`
-  in JSON; the exit stays closed until the Hilsa is collected.
+  in JSON; the exit stays closed until a pickup is collected when pickups exist.
 - Painted backgrounds live in `public/assets/backgrounds/` (court, market,
-  haunted); `BG_KEY` in `src/core/background.ts` maps level ids to them.
-  1-2 and 1-5 temporarily reuse the court art (tinted) until their art arrives.
+  haunted, throne); `BG_KEY` in `src/core/background.ts` maps level ids to them.
+  1-2 temporarily reuses the court art (tinted) until its art arrives.

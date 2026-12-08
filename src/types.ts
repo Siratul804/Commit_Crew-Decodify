@@ -47,6 +47,8 @@ export interface LevelDef {
   objects?: SpawnSpec[];
   /** Short line shown when the level starts. */
   hint?: string;
+  /** Optional opening dialogue, shown as sequential toasts after the hint. */
+  intro?: string[];
   /** Optional must-do before the exit works (shown in the HUD). */
   objective?: { text: string; doneText: string };
 }

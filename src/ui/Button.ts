@@ -4,6 +4,7 @@ import { GAME } from '@/config/game';
 export interface ButtonOptions {
   width?: number;
   height?: number;
+  fontSize?: string;
   primary?: boolean;
   onClick: () => void;
 }
@@ -32,7 +33,8 @@ export class Button extends Phaser.GameObjects.Container {
     this.labelText = scene.add
       .text(0, 0, label, {
         fontFamily: GAME.FONT,
-        fontSize: '18px',
+        fontSize: options.fontSize ?? '18px',
+        fontStyle: 'bold',
         color: options.primary ? '#3a1620' : '#fff3dc',
       })
       .setOrigin(0.5);

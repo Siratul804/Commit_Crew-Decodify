@@ -1,0 +1,336 @@
+{
+  "id": "1-5",
+  "world": 1,
+  "name": "Gopal's Greatest Trick",
+  "theme": "dusk",
+  "playerStart": {
+    "x": 2,
+    "y": 13
+  },
+  "legend": {
+    "#": "solid",
+    "=": "oneway",
+    "^": "spike",
+    "S": "spring"
+  },
+  "hint": "Outsmart the palace guards, reach the throne, and expose Montri.",
+  "intro": [
+    "Montri: Your Majesty! Gopal is responsible for all this chaos!",
+    "Raja: Gopal! Explain yourself!",
+    "Gopal: Your Majesty, perhaps we should first ask who is making all these accusations?"
+  ],
+  "objective": {
+    "text": "Reach the Throne",
+    "doneText": "Montri exposed! The kingdom is saved!"
+  },
+  "map": [
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "....................................................................................................",
+    "..........................................=====.....................................................",
+    "....................====........................................====................................",
+    ".............................=====................======............................................",
+    ".........=====........................................................=====.......======............",
+    ".........................##.............................##.....................................#####",
+    ".........................##.......^^............S.......##..............^^..................########",
+    "##################....################....################....######################################",
+    "##################....################....################....######################################"
+  ],
+  "objects": [
+    {
+      "type": "npc.keeper",
+      "x": 6,
+      "y": 14,
+      "name": "Montri",
+      "texture": "montri",
+      "lines": [
+        "Montri: Guards! Seize that jester before he reaches the throne!",
+        "Gopal: Careful, Minister — you might pull a muscle pointing so hard.",
+        "Montri: You will never make it past the royal guard!"
+      ]
+    },
+    {
+      "type": "coin",
+      "x": 4,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 8,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 12,
+      "y": 11
+    },
+    {
+      "type": "enemy.walker",
+      "x": 14,
+      "y": 14
+    },
+    {
+      "type": "platform.moving",
+      "x": 19,
+      "y": 13,
+      "dx": 3,
+      "dy": 0,
+      "speed": 80
+    },
+    {
+      "type": "coin",
+      "x": 21,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 23,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 25,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 26,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 30,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 31,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 32,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 33,
+      "y": 10
+    },
+    {
+      "type": "enemy.walker",
+      "x": 31,
+      "y": 14
+    },
+    {
+      "type": "platform.moving",
+      "x": 39,
+      "y": 13,
+      "dx": 3,
+      "dy": 0,
+      "speed": 90
+    },
+    {
+      "type": "coin",
+      "x": 43,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 44,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 45,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 46,
+      "y": 8
+    },
+    {
+      "type": "enemy.walker",
+      "x": 46,
+      "y": 14,
+      "chase": true
+    },
+    {
+      "type": "enemy.walker",
+      "x": 52,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 51,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 52,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 53,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 54,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 56,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 57,
+      "y": 12
+    },
+    {
+      "type": "platform.moving",
+      "x": 59,
+      "y": 13,
+      "dx": 3,
+      "dy": 0,
+      "speed": 85
+    },
+    {
+      "type": "coin",
+      "x": 65,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 66,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 67,
+      "y": 9
+    },
+    {
+      "type": "enemy.walker",
+      "x": 68,
+      "y": 14,
+      "chase": true
+    },
+    {
+      "type": "coin",
+      "x": 71,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 72,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 73,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 74,
+      "y": 11
+    },
+    {
+      "type": "npc.keeper",
+      "x": 77,
+      "y": 14,
+      "name": "Montri",
+      "texture": "montri",
+      "lines": [
+        "Montri: You made it this far? Impossible!",
+        "Montri: The king will never believe a court jester over me!",
+        "Gopal: Then perhaps His Majesty should hear both of us.",
+        "Montri: Guards! Stop him before he reaches the throne!"
+      ]
+    },
+    {
+      "type": "coin",
+      "x": 83,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 84,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 85,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 86,
+      "y": 11
+    },
+    {
+      "type": "enemy.walker",
+      "x": 84,
+      "y": 14,
+      "chase": true
+    },
+    {
+      "type": "enemy.walker",
+      "x": 88,
+      "y": 14
+    },
+    {
+      "type": "npc.keeper",
+      "x": 93,
+      "y": 13,
+      "name": "Raja Krishnachandra",
+      "texture": "raja",
+      "lines": [
+        "Raja: Gopal! Wait — why is Montri trying so hard to silence you?",
+        "Gopal: Because, Your Majesty, the guilty always shout the loudest!",
+        "Raja: Step up to the throne, Gopal. Let us settle this!"
+      ]
+    },
+    {
+      "type": "goal",
+      "x": 97,
+      "y": 12
+    }
+  ]
+}

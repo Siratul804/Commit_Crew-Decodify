@@ -17,6 +17,7 @@ export class HudScene extends Phaser.Scene {
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
+  private toastTimer?: Phaser.Time.TimerEvent;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
@@ -121,9 +122,11 @@ export class HudScene extends Phaser.Scene {
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
-    if (level?.hint) {
-      this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
-    }
+    const opening = [...(level?.intro ?? [])];
+    if (level?.hint) opening.push(level.hint);
+    opening.forEach((line, index) => {
+      this.time.delayedCall(400 + index * 2700, () => this.showToast(line, 2100));
+    });
 
     if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
       this.touch = new TouchControls(this);
@@ -145,8 +148,16 @@ export class HudScene extends Phaser.Scene {
     this.livesText.setText(filled + empty);
   }
 
-  private showToast(text: string): void {
+  private showToast(text: string, holdMs = 4200): void {
     this.tweens.killTweensOf(this.toast);
+    this.toastTimer?.remove(false);
+    this.toastTimer = undefined;
+
+    if (!text) {
+      this.toast.setText('').setAlpha(0);
+      return;
+    }
+
     this.toast.setText(text).setAlpha(0);
 
     this.tweens.add({
@@ -154,7 +165,7 @@ export class HudScene extends Phaser.Scene {
       alpha: 1,
       duration: 180,
       onComplete: () => {
-        this.time.delayedCall(4200, () => {
+        this.toastTimer = this.time.delayedCall(holdMs, () => {
           this.tweens.add({ targets: this.toast, alpha: 0, duration: 400 });
         });
       },

@@ -8,7 +8,7 @@ export const BG_KEY: Record<string, { key: string; tint?: number }> = {
   '1-2': { key: 'bg-court', tint: 0x8a6a9a }, // Palace Interior art pending: dusk-tinted court
   '1-3': { key: 'bg-market' },
   '1-4': { key: 'bg-haunted' },
-  '1-5': { key: 'bg-court', tint: 0xffd27a }, // Throne Hall art pending: gold-tinted court
+  '1-5': { key: 'bg-throne' },
 };
 
 /**

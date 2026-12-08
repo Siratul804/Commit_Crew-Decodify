@@ -50,6 +50,7 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('bg-court', 'assets/backgrounds/court.png');
     this.load.image('bg-market', 'assets/backgrounds/market.png');
     this.load.image('bg-haunted', 'assets/backgrounds/haunted.png');
+    this.load.image('bg-throne', 'assets/backgrounds/throne.png');
 
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
@@ -96,6 +97,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.resetArmed = false;
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH, '1-1');
     this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x2a0d14, 0.35).setOrigin(0).setDepth(DEPTH.hills + 1);
@@ -163,8 +165,15 @@ export class TitleScene extends Phaser.Scene {
 
     this.buildSettingsPanel(centerX);
 
-    this.input.keyboard?.on('keydown-ENTER', () => this.play());
-    this.input.keyboard?.on('keydown-SPACE', () => this.play());
+    this.input.keyboard?.on('keydown-ENTER', () => {
+      if (!this.settingsPanel?.visible) this.play();
+    });
+    this.input.keyboard?.on('keydown-SPACE', () => {
+      if (!this.settingsPanel?.visible) this.play();
+    });
+    this.input.keyboard?.on('keydown-ESC', () => {
+      if (this.settingsPanel?.visible) this.settingsPanel.setVisible(false);
+    });
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
   }
 
@@ -174,13 +183,13 @@ export class TitleScene extends Phaser.Scene {
 
   private buildSettingsPanel(centerX: number): void {
     const width = 420;
-    const height = 260;
+    const height = 244;
     const bg = this.add
       .rectangle(0, 0, width, height, 0x2a1810, 0.97)
       .setStrokeStyle(2, 0xf4c94f, 0.6);
 
     const title = this.add
-      .text(0, -height / 2 + 28, 'Settings', {
+      .text(0, -height / 2 + 30, 'Settings', {
         fontFamily: GAME.FONT,
         fontSize: '24px',
         fontStyle: 'bold',
@@ -188,10 +197,34 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    const closeBg = this.add
+      .circle(width / 2 - 24, -height / 2 + 24, 14, 0x7a2130, 1)
+      .setStrokeStyle(1.5, 0xf4c94f, 0.9)
+      .setInteractive({ useHandCursor: true });
+
+    const closeIcon = this.add
+      .text(width / 2 - 24, -height / 2 + 24, '✕', {
+        fontFamily: GAME.FONT,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#fff3dc',
+      })
+      .setOrigin(0.5);
+
+    closeBg.on('pointerover', () => {
+      closeBg.setFillStyle(0x9c3a3a, 1);
+      closeIcon.setColor('#f4c94f');
+    });
+    closeBg.on('pointerout', () => {
+      closeBg.setFillStyle(0x7a2130, 1);
+      closeIcon.setColor('#fff3dc');
+    });
+    closeBg.on('pointerdown', () => this.settingsPanel?.setVisible(false));
+
     const body = this.add
       .text(
         0,
-        -16,
+        -42,
         [
           'Move        A / D or ← →',
           'Jump        Space / W / Z / ↑',
@@ -199,7 +232,7 @@ export class TitleScene extends Phaser.Scene {
           'Restart     R',
           'Tuning      ~',
           '',
-          'Sound and level-select options arrive with 1-3.',
+          'Press ✕ or ESC to close.',
         ].join('\n'),
         {
           fontFamily: GAME.MONO,
@@ -211,13 +244,8 @@ export class TitleScene extends Phaser.Scene {
       )
       .setOrigin(0.5, 0);
 
-    const back = new Button(this, 0, height / 2 - 34, 'Back', {
-      primary: true,
-      onClick: () => this.settingsPanel?.setVisible(false),
-    });
-
     this.settingsPanel = this.add
-      .container(centerX, GAME.HEIGHT / 2, [bg, title, body, back])
+      .container(centerX, GAME.HEIGHT / 2, [bg, title, closeBg, closeIcon, body])
       .setDepth(DEPTH.overlay)
       .setVisible(false);
   }

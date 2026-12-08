@@ -14,19 +14,13 @@ interface LevelPreview {
   swatch: number;
 }
 
-/** Levels 1-4 and 1-5: card only, no map or gameplay yet. See PROJECT_RULES.md. */
+/** Levels that still have a card only. See PROJECT_RULES.md. */
 const UPCOMING_LEVELS: LevelPreview[] = [
   {
     id: '1-4',
     name: 'Gopal vs. The Ghost',
     description: 'Escape a spooky palace full of ghosts and unexpected traps.',
     swatch: 0x1b2a4a,
-  },
-  {
-    id: '1-5',
-    name: "Gopal's Greatest Trick",
-    description: "Outsmart the king's guards and reach the throne before getting caught.",
-    swatch: 0x7a2130,
   },
 ];
 
@@ -38,9 +32,9 @@ interface Card {
   locked: boolean;
 }
 
-const CARD_WIDTH = 164;
+const CARD_WIDTH = 156;
 const CARD_HEIGHT = 178;
-const CARD_GAP = 18;
+const CARD_GAP = 14;
 
 /**
  * Level select. Shows every real level plus "coming soon" cards for levels
@@ -55,6 +49,9 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.cards = [];
+    this.selected = 0;
+
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH, '1-1');
     this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x2a0d14, 0.6).setOrigin(0).setDepth(DEPTH.hills + 1);
@@ -79,13 +76,26 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const realLevels = WORLDS.flatMap((world) => world.levels);
-    const total = realLevels.length + UPCOMING_LEVELS.length;
+    const realById = new Map(realLevels.map((level) => [level.id, level]));
+    const upcomingById = new Map(UPCOMING_LEVELS.map((preview) => [preview.id, preview]));
+    const order = ['1-1', '1-2', '1-3', '1-4', '1-5'];
+    const total = order.filter((id) => realById.has(id) || upcomingById.has(id)).length;
     const cardY = 250;
 
-    realLevels.forEach((level, i) => this.createLevelCard(level, i, total, cardY));
-    UPCOMING_LEVELS.forEach((preview, i) =>
-      this.createPreviewCard(preview, realLevels.length + i, total, cardY),
-    );
+    let index = 0;
+    for (const id of order) {
+      const level = realById.get(id);
+      if (level) {
+        this.createLevelCard(level, index, total, cardY);
+        index += 1;
+        continue;
+      }
+      const preview = upcomingById.get(id);
+      if (preview) {
+        this.createPreviewCard(preview, index, total, cardY);
+        index += 1;
+      }
+    }
 
     this.add
       .text(
@@ -96,10 +106,15 @@ export class LevelSelectScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
+    this.createArrowButton(28, cardY, '◀', () => this.move(-1));
+    this.createArrowButton(GAME.WIDTH - 28, cardY, '▶', () => this.move(1));
+
     this.select(0);
 
     this.input.keyboard?.on('keydown-LEFT', () => this.move(-1));
     this.input.keyboard?.on('keydown-RIGHT', () => this.move(1));
+    this.input.keyboard?.on('keydown-A', () => this.move(-1));
+    this.input.keyboard?.on('keydown-D', () => this.move(1));
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
     this.input.keyboard?.on('keydown-SPACE', () => this.startSelected());
     this.input.keyboard?.on('keydown-U', () => {
@@ -267,6 +282,32 @@ export class LevelSelectScene extends Phaser.Scene {
     this.cards.push({ id: preview.id, container, frame, playable: false, locked: true });
   }
 
+  private createArrowButton(x: number, y: number, glyph: string, onClick: () => void): void {
+    const bg = this.add
+      .circle(x, y, 20, 0x7a2130, 0.92)
+      .setStrokeStyle(2, 0xf4c94f, 0.95)
+      .setInteractive({ useHandCursor: true });
+
+    const label = this.add
+      .text(x, y, glyph, {
+        fontFamily: GAME.FONT,
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#f4c94f',
+      })
+      .setOrigin(0.5);
+
+    bg.on('pointerover', () => {
+      bg.setFillStyle(0x9c3a3a, 1);
+      label.setColor('#fff3dc');
+    });
+    bg.on('pointerout', () => {
+      bg.setFillStyle(0x7a2130, 0.92);
+      label.setColor('#f4c94f');
+    });
+    bg.on('pointerdown', onClick);
+  }
+
   private select(index: number): void {
     if (this.cards.length === 0) return;
     this.selected = (index + this.cards.length) % this.cards.length;
@@ -274,11 +315,12 @@ export class LevelSelectScene extends Phaser.Scene {
       const active = i === this.selected;
       const base = card.playable ? 0x2a1810 : 0x1a1410;
       card.frame.setStrokeStyle(
-        active ? 3 : 2,
+        active ? 4 : 2,
         active ? 0xffd166 : card.playable ? 0xf4c94f : 0xffffff,
-        active ? 0.95 : card.playable ? 0.3 : 0.12,
+        active ? 1 : card.playable ? 0.3 : 0.12,
       );
       card.frame.setFillStyle(active ? base + 0x100604 : base, 0.94);
+      card.container.setScale(active ? 1.04 : 1);
     });
   }
 

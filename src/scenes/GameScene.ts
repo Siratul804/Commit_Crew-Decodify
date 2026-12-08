@@ -54,6 +54,8 @@ export class GameScene extends Phaser.Scene {
   private lastExitHint = 0;
   private dying = false;
   private tuning?: TuningPanel;
+  private encounteredNpcs = new Set<Npc>();
+  private encounterTimers: Phaser.Time.TimerEvent[] = [];
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
 
@@ -73,6 +75,8 @@ export class GameScene extends Phaser.Scene {
     this.finished = false;
     this.dying = false;
     this.platformPrev.clear();
+    this.encounteredNpcs.clear();
+    this.clearEncounterTimers();
     gameState.startLevel(def.id);
     input.clearTransient();
 
@@ -118,6 +122,7 @@ export class GameScene extends Phaser.Scene {
 
     this.events.once('shutdown', () => {
       this.scene.stop(SCENES.HUD);
+      this.clearEncounterTimers();
       this.tuning?.destroy();
       this.tuning = undefined;
     });
@@ -133,7 +138,11 @@ export class GameScene extends Phaser.Scene {
 
     this.player.update(time, delta);
     this.carryRiders();
+    this.checkGoalCrossed();
+    this.checkFinaleEncounters(time);
 
+    if (this.player.x < 16) this.player.x = 16;
+    if (this.player.x > this.level.widthPx - 16) this.player.x = this.level.widthPx - 16;
     if (this.player.y > this.level.heightPx + 120) this.killPlayer();
   }
 
@@ -188,16 +197,29 @@ export class GameScene extends Phaser.Scene {
     });
 
     if (this.level.goal) {
-      this.physics.add.overlap(this.player, this.level.goal, () => {
-        if (this.levelDef.objective && !this.objectiveDone) {
-          if (this.time.now - this.lastExitHint > 2500) {
-            this.lastExitHint = this.time.now;
-            bus.emit('toast', { text: "Find the King's Hilsa first!" });
-          }
-          return;
-        }
-        this.completeLevel();
-      });
+      this.physics.add.overlap(this.player, this.level.goal, () => this.tryCompleteAtGoal());
+    }
+  }
+
+  private tryCompleteAtGoal(): void {
+    const waitingOnPickup = this.groups.pickups.countActive(true) > 0;
+    if (waitingOnPickup && !this.objectiveDone) {
+      if (this.time.now - this.lastExitHint > 2500) {
+        this.lastExitHint = this.time.now;
+        bus.emit('toast', { text: this.levelDef.objective?.text ?? 'Finish the objective first!' });
+      }
+      return;
+    }
+    this.completeLevel();
+  }
+
+  private checkGoalCrossed(): void {
+    const goal = this.level.goal;
+    if (!goal || this.finished || this.dying) return;
+    const waitingOnPickup = this.groups.pickups.countActive(true) > 0;
+    if (waitingOnPickup && !this.objectiveDone) return;
+    if (this.player.x >= goal.x - 16 && this.player.y <= goal.y + 16) {
+      this.completeLevel();
     }
   }
 
@@ -256,6 +278,7 @@ export class GameScene extends Phaser.Scene {
   private killPlayer(): void {
     if (this.dying || this.finished) return;
     this.dying = true;
+    this.clearEncounterTimers();
 
     this.player.kill();
     const alive = gameState.loseLife();
@@ -269,13 +292,18 @@ export class GameScene extends Phaser.Scene {
 
   private gameOver(): void {
     if (this.finished) return;
+    this.clearEncounterTimers();
     this.time.delayedCall(120, () => this.finishRun('gameover'));
   }
 
   private completeLevel(): void {
     if (this.finished || this.dying) return;
     this.finished = true;
-    if (this.levelDef.objective) bus.emit('toast', { text: 'The king\'s Hilsa is finally here!' });
+    this.clearEncounterTimers();
+    if (this.levelDef.objective) {
+      bus.emit('objective:changed', { done: true });
+      bus.emit('toast', { text: this.levelDef.objective.doneText });
+    }
 
     this.player.body.setVelocity(0, 0);
     this.player.body.enable = false;
@@ -296,9 +324,13 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.burst(this.player.x, this.player.y - 24, 0x7ef2d0, 18);
+    if (!next) {
+      this.burst(this.player.x - 24, this.player.y - 38, 0xf4c94f, 18);
+      this.burst(this.player.x + 24, this.player.y - 38, 0xff8ba5, 16);
+    }
     this.cameras.main.flash(180, 255, 255, 255);
 
-    this.time.delayedCall(550, () => this.finishRun('complete'));
+    this.time.delayedCall(next ? 550 : 900, () => this.finishRun('complete'));
   }
 
   private finishRun(outcome: RunResult['outcome']): void {
@@ -321,6 +353,35 @@ export class GameScene extends Phaser.Scene {
     if (this.finished || this.dying) return;
     this.scene.pause();
     this.scene.launch(SCENES.PAUSE, { levelId: this.levelDef.id });
+  }
+
+  private clearEncounterTimers(): void {
+    for (const timer of this.encounterTimers) timer.remove(false);
+    this.encounterTimers = [];
+  }
+
+  private checkFinaleEncounters(time: number): void {
+    if (this.levelDef.id !== '1-5') return;
+    for (const child of this.groups.npcs.getChildren()) {
+      const npc = child as Npc;
+      if (this.encounteredNpcs.has(npc)) continue;
+
+      if (npc.npcName === 'Montri' && npc.x > this.level.widthPx * 0.5 && Math.abs(this.player.x - npc.x) < 96) {
+        this.encounteredNpcs.add(npc);
+        npc.talk(time);
+        bus.emit('toast', { text: 'Montri: You made it this far? Guards, stop him!' });
+        this.encounterTimers.push(
+          this.time.delayedCall(2400, () => {
+            if (!this.finished && !this.dying) {
+              bus.emit('toast', { text: 'Gopal: Out of the way, Minister — His Majesty will hear the truth!' });
+            }
+          }),
+        );
+      } else if (npc.npcName.startsWith('Raja') && Math.abs(this.player.x - npc.x) < 84) {
+        this.encounteredNpcs.add(npc);
+        npc.talk(time);
+      }
+    }
   }
 
   /* -------------------------------------------------------- platform ride */
