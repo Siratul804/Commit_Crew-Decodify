@@ -64,3 +64,23 @@ describe('GameState level entry / restart', () => {
     expect(gameState.coins).toBe(1);
   });
 });
+
+describe('GameState checkpoints', () => {
+  beforeEach(() => gameState.reset());
+
+  it('restarts from checkpoint coins, and a fresh entry clears it', () => {
+    gameState.startRun('1-3');
+    gameState.startLevel('1-3');
+    gameState.addCoin();
+    gameState.checkpoint = {
+      x: 0, y: 0, coins: gameState.coins, score: gameState.score,
+      levelCoins: gameState.levelCoins, collected: [0], objectiveDone: false,
+    };
+    gameState.addCoin(); // collected after the checkpoint: lost on death
+    gameState.startLevel('1-3');
+    expect(gameState.coins).toBe(1);
+    expect(gameState.levelCoins).toBe(1);
+    gameState.finishLevel();
+    expect(gameState.checkpoint).toBeUndefined();
+  });
+});

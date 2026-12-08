@@ -19,6 +19,16 @@ class GameState {
   entryScore = 0;
   /** Times the current level has been (re)started since entry. 0 = first try. */
   levelAttempts = 0;
+  /** Last checkpoint touched in the current level (restarts resume here). */
+  checkpoint?: {
+    x: number;
+    y: number;
+    coins: number;
+    score: number;
+    levelCoins: number;
+    collected: number[];
+    objectiveDone: boolean;
+  };
   /** Deaths in the current level since entry. */
   levelDeaths = 0;
 
@@ -27,6 +37,7 @@ class GameState {
     this.coins = 0;
     this.score = 0;
     this.currentLevelId = '';
+    this.checkpoint = undefined;
     this.levelCoins = 0;
     // The game scene calls startLevel(levelId) on create; that is the entry.
     void levelId;
@@ -38,9 +49,12 @@ class GameState {
    * so coins cannot be farmed by dying or pressing R.
    */
   startLevel(levelId: string): void {
+    this.levelCoins = 0;
     if (levelId === this.currentLevelId) {
-      this.coins = this.entryCoins;
-      this.score = this.entryScore;
+      const cp = this.checkpoint;
+      this.coins = cp ? cp.coins : this.entryCoins;
+      this.score = cp ? cp.score : this.entryScore;
+      this.levelCoins = cp ? cp.levelCoins : 0;
       this.levelAttempts += 1;
     } else {
       this.currentLevelId = levelId;
@@ -48,13 +62,14 @@ class GameState {
       this.entryScore = this.score;
       this.levelAttempts = 0;
       this.levelDeaths = 0;
+      this.checkpoint = undefined;
     }
-    this.levelCoins = 0;
   }
 
   /** Mark the level finished so the next start of it counts as a new entry. */
   finishLevel(): void {
     this.currentLevelId = '';
+    this.checkpoint = undefined;
   }
 
   /** Score earned in the current level only. */
@@ -87,6 +102,7 @@ class GameState {
   }
 
   reset(): void {
+    this.checkpoint = undefined;
     this.entryCoins = 0;
     this.entryScore = 0;
     this.levelAttempts = 0;

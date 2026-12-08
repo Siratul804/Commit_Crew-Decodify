@@ -45,6 +45,16 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    const cx = GAME.WIDTH / 2;
+    const cy = GAME.HEIGHT / 2;
+    this.add.text(cx, cy - 40, 'DECODIFY', { fontFamily: GAME.FONT, fontSize: '32px', color: '#f4c94f' }).setOrigin(0.5);
+    this.add.rectangle(cx, cy + 10, 404, 22).setStrokeStyle(2, 0xf4c94f, 1);
+    const bar = this.add.rectangle(cx - 200, cy + 10, 0, 16, 0xf4c94f, 1).setOrigin(0, 0.5);
+    const pct = this.add.text(cx, cy + 40, '0%', { fontFamily: GAME.MONO, fontSize: '13px', color: '#fff3dc' }).setOrigin(0.5);
+    this.load.on('progress', (value: number) => {
+      bar.width = 400 * value;
+      pct.setText(`Loading the royal court… ${Math.round(value * 100)}%`);
+    });
     this.load.audio(MENU_MUSIC_KEY, HOME_MUSIC_URL);
     this.load.audio(LEVEL_MUSIC_KEY, LEVEL_MUSIC_URL);
     // Cast and coin, cut from the team's reference sheet. 48×48 frames.

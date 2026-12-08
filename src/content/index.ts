@@ -1,3 +1,4 @@
+import { Checkpoint } from '@/entities/Checkpoint';
 import { registerEntity } from '@/core/Registry';
 import { Coin } from '@/entities/Coin';
 import { Goal } from '@/entities/Goal';
@@ -51,6 +52,8 @@ registerEntity('item.hilsa', (scene, spec) => new Hilsa(scene, spec.x, spec.y));
 registerEntity('item.key', (scene, spec) => new RoyalKey(scene, spec.x, spec.y));
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
+
+registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
 
 registerEntity('platform.moving', (scene, spec) => {
   return new MovingPlatform(scene, spec.x, spec.y, {

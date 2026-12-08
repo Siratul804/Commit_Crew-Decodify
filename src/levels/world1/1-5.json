@@ -45,6 +45,11 @@
   ],
   "objects": [
     {
+      "type": "checkpoint",
+      "x": 43,
+      "y": 14
+    },
+    {
       "type": "npc.keeper",
       "x": 6,
       "y": 14,

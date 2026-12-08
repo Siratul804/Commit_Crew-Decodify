@@ -1,3 +1,6 @@
+import { Checkpoint } from '@/entities/Checkpoint';
+import { Walker } from '@/entities/enemies/Walker';
+import { dustPuff, floatText } from '@/core/fx';
 import { playSfx } from '@/systems/Sfx';
 import { aheadOf, type AdvisorContext } from '@/ai/advisor';
 import Phaser from 'phaser';
@@ -33,6 +36,7 @@ export interface WorldGroups {
   hazards: Phaser.Physics.Arcade.StaticGroup;
   platforms: Phaser.Physics.Arcade.Group;
   pickups: Phaser.Physics.Arcade.Group;
+  checkpoints: Phaser.Physics.Arcade.StaticGroup;
 }
 
 interface GameSceneData {
@@ -61,6 +65,8 @@ export class GameScene extends Phaser.Scene {
   private encounterTimers: Phaser.Time.TimerEvent[] = [];
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private newRecord = false;
+  private collectedCoins: number[] = [];
+  private lookAhead = 0;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
 
   constructor() {
@@ -99,13 +105,33 @@ export class GameScene extends Phaser.Scene {
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
       pickups: this.physics.add.group({ allowGravity: false }),
+      checkpoints: this.physics.add.staticGroup(),
     };
     this.objectiveDone = false;
 
     this.level = new LevelManager(this, def);
     this.level.build();
 
-    const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
+    // Coins get a stable id so a checkpoint can remember which were taken.
+    this.groups.coins.getChildren().forEach((coin, i) => coin.setData('cid', i));
+    this.collectedCoins = [];
+    let spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
+    const cp = gameState.checkpoint;
+    if (cp && gameState.currentLevelId === def.id && gameState.levelAttempts > 0) {
+      spawn = { x: cp.x, y: cp.y };
+      this.collectedCoins = [...cp.collected];
+      for (const coin of [...this.groups.coins.getChildren()]) {
+        if (cp.collected.includes(coin.getData('cid') as number)) coin.destroy();
+      }
+      for (const flag of this.groups.checkpoints.getChildren()) {
+        const c = flag as Checkpoint;
+        if (c.x <= cp.x + 1) c.activate(true);
+      }
+      if (cp.objectiveDone) {
+        this.objectiveDone = true;
+        for (const item of [...this.groups.pickups.getChildren()]) item.destroy();
+      }
+    }
     this.player = createPlayer(this, spawn.x, spawn.y);
 
     this.setupCamera();
@@ -147,6 +173,7 @@ export class GameScene extends Phaser.Scene {
 
     this.player.update(time, delta);
     this.carryRiders();
+    this.updateLookAhead(delta);
     this.checkGoalCrossed();
     this.checkFinaleEncounters(time);
 
@@ -157,11 +184,20 @@ export class GameScene extends Phaser.Scene {
 
   /* ------------------------------------------------------------- setup */
 
+  /** Ease the camera a little ahead of the direction Gopal is running. */
+  private updateLookAhead(delta: number): void {
+    const vx = this.player.body.velocity.x;
+    const target = Phaser.Math.Clamp(vx / TUNING.maxRun, -1, 1) * 64;
+    this.lookAhead += (target - this.lookAhead) * Math.min(1, delta / 320);
+    this.cameras.main.setFollowOffset(-this.lookAhead, 0);
+  }
+
   private setupCamera(): void {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT));
-    cam.startFollow(this.player, true, 0.14, 0.14);
-    cam.setDeadzone(150, 90);
+    cam.startFollow(this.player, true, 0.12, 0.12);
+    cam.setDeadzone(110, 90);
+    this.lookAhead = 0;
     cam.fadeIn(220, 0, 0, 0);
   }
 
@@ -188,6 +224,7 @@ export class GameScene extends Phaser.Scene {
       if (!fish.collect()) return;
       this.objectiveDone = true;
       playSfx('pickup');
+      floatText(this, (object as Phaser.GameObjects.Image).x, (object as Phaser.GameObjects.Image).y - 16, '+250', '#7ef28f');
       gameState.addScore(250);
       this.burst(fish.x, fish.y, 0xf4c94f, 14);
       bus.emit('objective:changed', { done: true });
@@ -200,6 +237,23 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
       this.handleSpring(object as Spring);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.checkpoints, (_p, object) => {
+      const flag = object as Checkpoint;
+      if (flag.active_) return;
+      flag.activate();
+      gameState.checkpoint = {
+        x: flag.x,
+        y: flag.y - GAME.TILE_SIZE,
+        coins: gameState.coins,
+        score: gameState.score,
+        levelCoins: gameState.levelCoins,
+        collected: [...this.collectedCoins],
+        objectiveDone: this.objectiveDone,
+      };
+      playSfx('pickup');
+      bus.emit('toast', { text: 'Checkpoint! A fall now brings you back here.' });
     });
 
     this.physics.add.overlap(this.player, this.groups.npcs, (_p, object) => {
@@ -252,6 +306,7 @@ export class GameScene extends Phaser.Scene {
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
     gameState.addCoin();
+    this.collectedCoins.push(coin.getData('cid') as number);
     playSfx('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
@@ -265,6 +320,10 @@ export class GameScene extends Phaser.Scene {
     if (stomping) {
       enemy.kill();
       playSfx('stomp');
+      floatText(this, enemy.x, enemy.y - 20, `+${enemy.points}`);
+      // A tiny hit-pause sells the impact.
+      this.physics.world.pause();
+      this.time.delayedCall(55, () => this.physics.world.resume());
       player.bounce();
       gameState.addScore(enemy.points);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
@@ -401,6 +460,28 @@ export class GameScene extends Phaser.Scene {
     this.encounterTimers = [];
   }
 
+  /** Montri's shout is real: after a visible warning, two guards drop in ahead. */
+  private summonGuards(npc: Npc): void {
+    const groundY = npc.y - GAME.TILE_SIZE / 2;
+    const spots = [npc.x + GAME.TILE_SIZE * 3, npc.x + GAME.TILE_SIZE * 6].filter(
+      (x) => x < this.level.widthPx - GAME.TILE_SIZE * 2,
+    );
+    const markers = spots.map((x) =>
+      this.add.text(x, groundY - 70, '!', { fontFamily: 'monospace', fontSize: '28px', fontStyle: 'bold', color: '#ff6b6b', stroke: '#3a1620', strokeThickness: 5 }).setOrigin(0.5).setDepth(DEPTH.items + 5),
+    );
+    markers.forEach((m) => this.tweens.add({ targets: m, alpha: 0.3, duration: 180, yoyo: true, repeat: 4 }));
+    this.encounterTimers.push(
+      this.time.delayedCall(1400, () => {
+        markers.forEach((m) => m.destroy());
+        if (this.finished || this.dying) return;
+        for (const x of spots) {
+          new Walker(this, x, groundY - GAME.TILE_SIZE * 2);
+          dustPuff(this, x, groundY + GAME.TILE_SIZE / 2, 8);
+        }
+      }),
+    );
+  }
+
   private checkFinaleEncounters(time: number): void {
     if (this.levelDef.id !== '1-5') return;
     for (const child of this.groups.npcs.getChildren()) {
@@ -411,6 +492,7 @@ export class GameScene extends Phaser.Scene {
         this.encounteredNpcs.add(npc);
         npc.talk(time);
         bus.emit('toast', { text: 'Montri: You made it this far? Guards, stop him!' });
+        this.summonGuards(npc);
         this.encounterTimers.push(
           this.time.delayedCall(2400, () => {
             if (!this.finished && !this.dying) {
