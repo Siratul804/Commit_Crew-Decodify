@@ -20,6 +20,8 @@ export const TEX = {
   hero: 'hero',
   seller: 'seller',
   hilsa: 'hilsa',
+  ghost: 'ghost',
+  key: 'key',
   walker: 'walker',
   npc: 'npc',
   raja: 'raja',
@@ -237,6 +239,26 @@ function drawHilsa(ctx: Ctx): void {
   ctx.fillRect(7, 9, 3, 3);
 }
 
+/** The royal key: gold bow, shaft and teeth. */
+function drawKey(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 36, 20);
+  ctx.fillStyle = '#7a5410';
+  circle(ctx, 9, 10, 9);
+  ctx.fill();
+  ctx.fillRect(14, 8, 21, 6);
+  ctx.fillRect(26, 13, 4, 7);
+  ctx.fillRect(32, 13, 4, 5);
+  ctx.fillStyle = '#f4c94f';
+  circle(ctx, 9, 10, 7);
+  ctx.fill();
+  ctx.fillRect(15, 9, 19, 4);
+  ctx.fillRect(27, 12, 2, 7);
+  ctx.fillRect(33, 12, 2, 4);
+  ctx.fillStyle = '#3a1620';
+  circle(ctx, 9, 10, 3);
+  ctx.fill();
+}
+
 /** Generic attendant — the default Npc texture when no specific cast member is given. */
 function drawNpc(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
@@ -279,6 +301,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.hilsa, 44, 24, drawHilsa);
+  makeCanvas(scene, TEX.key, 36, 20, drawKey);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);

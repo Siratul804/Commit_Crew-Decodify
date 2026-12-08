@@ -8,8 +8,8 @@ export class Hilsa extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.Body;
   collected = false;
 
-  constructor(scene: GameScene, x: number, y: number) {
-    super(scene, x, y, TEX.hilsa);
+  constructor(scene: GameScene, x: number, y: number, texture: string = TEX.hilsa) {
+    super(scene, x, y, texture);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(DEPTH.items);

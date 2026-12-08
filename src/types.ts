@@ -48,7 +48,7 @@ export interface LevelDef {
   /** Short line shown when the level starts. */
   hint?: string;
   /** Optional must-do before the exit works (shown in the HUD). */
-  objective?: { text: string; doneText: string };
+  objective?: { text: string; doneText: string; pickupText?: string; completeText?: string };
 }
 
 export type ThemeName = 'meadow' | 'cave' | 'dusk';

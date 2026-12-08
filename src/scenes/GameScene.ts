@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
-import { FishSeller } from '@/entities/enemies/FishSeller';
 import type { Hilsa } from '@/entities/Hilsa';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
@@ -172,7 +171,7 @@ export class GameScene extends Phaser.Scene {
       gameState.addScore(250);
       this.burst(fish.x, fish.y, 0xf4c94f, 14);
       bus.emit('objective:changed', { done: true });
-      bus.emit('toast', { text: "Got it! Now let's get out of here!" });
+      bus.emit('toast', { text: this.levelDef.objective?.pickupText ?? 'Got it!' });
     });
 
     this.physics.add.overlap(this.player, this.groups.hazards, () => {
@@ -238,7 +237,8 @@ export class GameScene extends Phaser.Scene {
 
     if (!player.hurt(enemy.x, this.time.now)) return;
     this.burst(player.x, player.y, 0xff6b6b, 5);
-    if (enemy instanceof FishSeller) bus.emit('toast', { text: "Oi! Don't touch my fish!" });
+    const taunt = (enemy as { taunt?: string }).taunt;
+    if (taunt) bus.emit('toast', { text: taunt });
     if (!gameState.loseLife()) this.gameOver();
   }
 
@@ -275,7 +275,8 @@ export class GameScene extends Phaser.Scene {
   private completeLevel(): void {
     if (this.finished || this.dying) return;
     this.finished = true;
-    if (this.levelDef.objective) bus.emit('toast', { text: 'The king\'s Hilsa is finally here!' });
+    const done = this.levelDef.objective?.completeText;
+    if (done) bus.emit('toast', { text: done });
 
     this.player.body.setVelocity(0, 0);
     this.player.body.enable = false;

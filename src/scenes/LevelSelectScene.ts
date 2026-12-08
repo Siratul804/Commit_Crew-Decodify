@@ -14,14 +14,8 @@ interface LevelPreview {
   swatch: number;
 }
 
-/** Levels 1-4 and 1-5: card only, no map or gameplay yet. See PROJECT_RULES.md. */
+/** Level 1-5: card only, no map or gameplay yet. See PROJECT_RULES.md. */
 const UPCOMING_LEVELS: LevelPreview[] = [
-  {
-    id: '1-4',
-    name: 'Gopal vs. The Ghost',
-    description: 'Escape a spooky palace full of ghosts and unexpected traps.',
-    swatch: 0x1b2a4a,
-  },
   {
     id: '1-5',
     name: "Gopal's Greatest Trick",

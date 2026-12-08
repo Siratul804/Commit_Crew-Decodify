@@ -7,6 +7,7 @@ import type { GameScene } from '@/scenes/GameScene';
  * and walls, hurts on touch, and can be stomped like any other Enemy.
  */
 export class FishSeller extends Enemy {
+  taunt = "Oi! Don't touch my fish!";
   private dir = -1;
 
   constructor(scene: GameScene, x: number, y: number) {
