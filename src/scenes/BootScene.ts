@@ -155,7 +155,7 @@ export class TitleScene extends Phaser.Scene {
       .text(
         centerX,
         486,
-        'A / D or ← →   move        SPACE   jump        ESC   pause        ~   tuning',
+        'A / D or ← →  move     SPACE  jump (x2 in air)     H  advisor     ESC  pause',
         {
           fontFamily: GAME.MONO,
           fontSize: '12px',
@@ -237,10 +237,9 @@ export class TitleScene extends Phaser.Scene {
         [
           'Move        A / D or ← →',
           'Jump        Space / W / Z / ↑',
-          'Pause       Esc or P',
-          'Restart     R',
-          'Tuning      ~',
-          '',
+          'Double jump press jump again in the air',
+          'Advisor     H        Mute   M',
+          'Pause       Esc or P   Restart  R',
           'Press ✕ or ESC to close.',
         ].join('\n'),
         {
