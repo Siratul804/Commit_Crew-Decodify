@@ -1,3 +1,4 @@
+import { playSfx } from '@/systems/Sfx';
 import { aheadOf, type AdvisorContext } from '@/ai/advisor';
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
@@ -186,6 +187,7 @@ export class GameScene extends Phaser.Scene {
       const fish = object as Hilsa;
       if (!fish.collect()) return;
       this.objectiveDone = true;
+      playSfx('pickup');
       gameState.addScore(250);
       this.burst(fish.x, fish.y, 0xf4c94f, 14);
       bus.emit('objective:changed', { done: true });
@@ -250,6 +252,7 @@ export class GameScene extends Phaser.Scene {
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
     gameState.addCoin();
+    playSfx('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
@@ -261,6 +264,7 @@ export class GameScene extends Phaser.Scene {
 
     if (stomping) {
       enemy.kill();
+      playSfx('stomp');
       player.bounce();
       gameState.addScore(enemy.points);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
@@ -269,6 +273,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (!player.hurt(enemy.x, this.time.now)) return;
+    playSfx('hurt');
     this.burst(player.x, player.y, 0xff6b6b, 5);
     if (enemy instanceof FishSeller) bus.emit('toast', { text: "Oi! Don't touch my fish!" });
     if (!gameState.loseLife()) this.gameOver();
@@ -311,6 +316,7 @@ export class GameScene extends Phaser.Scene {
   private completeLevel(): void {
     if (this.finished || this.dying) return;
     this.finished = true;
+    playSfx('complete');
     this.clearEncounterTimers();
     if (this.levelDef.objective) {
       bus.emit('objective:changed', { done: true });
