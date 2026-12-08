@@ -1,3 +1,4 @@
+import { aheadOf, type AdvisorContext } from '@/ai/advisor';
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
@@ -124,7 +125,10 @@ export class GameScene extends Phaser.Scene {
 
     this.bindKeys();
 
+    const offAdvisor = bus.on('advisor:open', () => this.openAdvisor());
     this.events.once('shutdown', () => {
+      offAdvisor();
+      this.scene.stop(SCENES.ADVISOR);
       this.scene.stop(SCENES.HUD);
       this.clearEncounterTimers();
       this.tuning?.destroy();
@@ -230,6 +234,7 @@ export class GameScene extends Phaser.Scene {
   private bindKeys(): void {
     this.input.keyboard?.on('keydown-ESC', () => this.pauseGame());
     this.input.keyboard?.on('keydown-P', () => this.pauseGame());
+    this.input.keyboard?.on('keydown-H', () => this.openAdvisor());
     this.input.keyboard?.on('keydown-R', () => {
       if (this.finished || this.dying || !gameState.canRestart()) return;
       this.scene.restart({ levelId: this.levelDef.id });
@@ -359,6 +364,24 @@ export class GameScene extends Phaser.Scene {
     this.scene.stop(SCENES.HUD);
     stopMusic();
     this.scene.start(SCENES.RESULT, result);
+  }
+
+  private openAdvisor(): void {
+    if (this.finished || this.dying || !this.scene.isActive()) return;
+    const def = this.levelDef;
+    const ctx: AdvisorContext = {
+      levelId: def.id,
+      levelName: def.name,
+      objective: def.objective?.text,
+      objectiveDone: this.objectiveDone,
+      coins: gameState.levelCoins,
+      lives: gameState.lives,
+      deaths: gameState.levelDeaths,
+      ahead: aheadOf(def, this.player.x / GAME.TILE_SIZE),
+    };
+    this.scene.pause();
+    this.scene.launch(SCENES.ADVISOR, { def, ctx });
+    this.scene.bringToTop(SCENES.ADVISOR);
   }
 
   private pauseGame(): void {

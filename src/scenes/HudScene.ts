@@ -70,6 +70,21 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud);
 
     new MuteIcon(this, GAME.WIDTH - 128, 18);
+    const face = this.add.image(GAME.WIDTH - 160, 18, 'advisor').setDepth(DEPTH.hud);
+    face.setCrop(40, 20, 220, 200).setOrigin(150 / 291, 120 / 503).setScale(30 / 200).setInteractive({ useHandCursor: true });
+    face.on('pointerdown', () => bus.emit('advisor:open', {}));
+    if (gameState.levelDeaths >= 2) {
+      this.add
+        .text(GAME.WIDTH - 12, 46, 'পণ্ডিতমশাই সাহায্য করতে চান (H)', {
+          fontFamily: '"Noto Sans Bengali", ' + GAME.FONT,
+          fontSize: '13px',
+          color: '#f4c94f',
+          backgroundColor: '#2a1020cc',
+          padding: { x: 8, y: 4, top: 6 } as Phaser.Types.GameObjects.Text.TextPadding,
+        })
+        .setOrigin(1, 0)
+        .setDepth(DEPTH.hud);
+    }
 
     this.add
       .text(GAME.WIDTH - 20, 18, '❚❚', {

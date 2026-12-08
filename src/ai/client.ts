@@ -26,6 +26,8 @@ export interface AskOptions {
   /** Extra system instructions prepended to the prompt. */
   system?: string;
   temperature?: number;
+  /** Abort after this many ms (default 25 s). */
+  timeoutMs?: number;
 }
 
 interface ChatMessage {
@@ -57,7 +59,7 @@ export function aiConfig(): AiConfig {
 export async function ask(prompt: string, options: AskOptions = {}): Promise<string | null> {
   const { baseUrl, apiKey, model } = aiConfig();
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
 
   const messages: ChatMessage[] = [];
   if (options.system) messages.push({ role: 'system', content: options.system });

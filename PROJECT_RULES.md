@@ -116,3 +116,14 @@ image pasted in as one texture.
   `audio/for all levels.mp3`.
 - Mute and volume controls are available on the title, level select, and
   gameplay HUD. Settings persist between sessions.
+
+## Update — owner approvals (double jump, advisor, sound)
+
+The owner approved these; they are no longer "needs permission":
+- **Double jump**: one air jump (~85% strength), refilled on landing, stomp,
+  spring (`src/entities/DoubleJumpPlayer.ts`).
+- **AI advisor রাজ-পণ্ডিত** (H or HUD face): `src/ai/advisor.ts` +
+  `src/scenes/AdvisorScene.ts`. Offline-first: no requests unless
+  `VITE_AI_BASE_URL` is set; authored Bangla fallback lines for every level.
+- **Sound effects**: synthesised Web Audio (`src/systems/Sfx.ts`), silenced by
+  mute (M / HUD speaker icon). Music was added by teammates.

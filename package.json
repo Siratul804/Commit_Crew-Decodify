@@ -17,6 +17,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@fontsource/noto-sans-bengali": "^5.3.1",
     "phaser": "3.90.0"
   },
   "devDependencies": {

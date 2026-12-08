@@ -10,6 +10,8 @@ import { HudScene } from '@/scenes/HudScene';
 import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
+import { AdvisorScene } from '@/scenes/AdvisorScene';
+import '@fontsource/noto-sans-bengali/bengali-400.css';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -40,6 +42,7 @@ const config: Phaser.Types.Core.GameConfig = {
     HudScene,
     PauseScene,
     ResultScene,
+    AdvisorScene,
   ],
 };
 
@@ -67,3 +70,6 @@ declare global {
 window.__DECODIFY__ = game;
 
 export default game;
+
+// Warm the Bengali font so the advisor's first answer renders cleanly.
+void document.fonts?.load('16px "Noto Sans Bengali"').catch(() => undefined);

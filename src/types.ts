@@ -81,6 +81,7 @@ export interface GameEvents {
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
   'objective:changed': { done: boolean };
+  'advisor:open': Record<string, never>;
   'tuning:changed': { key: string; value: number };
 }
 
