@@ -75,7 +75,7 @@ export class HudScene extends Phaser.Scene {
     face.on('pointerdown', () => bus.emit('advisor:open', {}));
     if (gameState.levelDeaths >= 2) {
       this.add
-        .text(GAME.WIDTH - 12, 46, 'পণ্ডিতমশাই সাহায্য করতে চান (H)', {
+        .text(GAME.WIDTH - 12, 74, 'পণ্ডিতমশাই সাহায্য করতে চান (H)', {
           fontFamily: '"Noto Sans Bengali", ' + GAME.FONT,
           fontSize: '13px',
           color: '#f4c94f',
@@ -98,30 +98,31 @@ export class HudScene extends Phaser.Scene {
       .on('pointerdown', () => this.pauseGame());
 
     this.toast = this.add
-      .text(GAME.WIDTH / 2, GAME.HEIGHT - 74, '', {
-        fontFamily: GAME.FONT,
-        fontSize: '16px',
-        color: '#ffffff',
-        backgroundColor: '#5c1a26dd',
-        padding: { x: 14, y: 8 },
+      // Top strip, under the HUD bar: never covers the ground Gopal plays on.
+      .text(GAME.WIDTH / 2, 44, '', {
+        fontFamily: '"Noto Sans Bengali", ' + GAME.FONT,
+        fontSize: '14px',
+        color: '#fff3dc',
+        backgroundColor: '#3a1620b3',
+        padding: { x: 10, y: 4, top: 6 } as Phaser.Types.GameObjects.Text.TextPadding,
         align: 'center',
-        wordWrap: { width: 620 },
+        wordWrap: { width: 460 },
       })
-      .setOrigin(0.5)
+      .setOrigin(0.5, 0)
       .setDepth(DEPTH.hud)
       .setAlpha(0);
 
     if (level?.objective) {
       const goal = level.objective;
       const pill = this.add
-        .text(GAME.WIDTH / 2, 50, `◆ ${goal.text}`, {
+        .text(12, 44, `◆ ${goal.text}`, {
           fontFamily: GAME.FONT,
           fontSize: '13px',
           color: '#f4c94f',
           backgroundColor: '#5c1a26dd',
           padding: { x: 10, y: 4 },
         })
-        .setOrigin(0.5)
+        .setOrigin(0, 0)
         .setDepth(DEPTH.hud);
       this.unsubscribers.push(
         bus.on('objective:changed', ({ done }) => {
